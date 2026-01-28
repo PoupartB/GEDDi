@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GED-DI — Grille d’Évaluation de la Douleur – Déficience Intellectuelle</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f7f9;color:#111}
+    header{padding:18px 16px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:10}
+    h1{font-size:18px;margin:0 0 6px 0}
+    .sub{font-size:13px;color:#444;margin:0;line-height:1.35}
+    main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:12px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .scorebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .score{font-size:28px;font-weight:800;letter-spacing:.5px}
+    .pill{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid #e5e7eb;background:#fafafa}
+    .btns{display:flex;gap:10px;flex-wrap:wrap}
+    button{border:1px solid #d1d5db;background:#fff;padding:10px 12px;border-radius:10px;cursor:pointer}
+    button.primary{border-color:#111;background:#111;color:#fff}
+    button:hover{filter:brightness(.98)}
+    details{border:1px dashed #d1d5db;border-radius:12px;padding:10px;background:#fcfcfd}
+    details summary{cursor:pointer;font-weight:700}
+    .small{font-size:12px;color:#555;line-height:1.35}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #e5e7eb;padding:10px;vertical-align:top}
+    th{font-size:12px;color:#444;text-transform:uppercase;letter-spacing:.04em;background:#fafafa}
+    td.item{font-size:13px}
+    .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .opt{display:inline-flex;gap:6px;align-items:center;border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:6px 10px}
+    .opt input{margin:0}
+    .right{white-space:nowrap;text-align:right}
+    .footer{font-size:12px;color:#666;text-align:center;padding:10px}
+    @media (max-width:760px){
+      th:nth-child(3), td.right{display:none}
+      .opts{justify-content:flex-start}
+    }
+    @media print{
+      header{position:static}
+      button{display:none}
+      body{background:#fff}
+      .card{box-shadow:none}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>GED-DI — Grille d’Évaluation de la Douleur – Déficience Intellectuelle</h1>
+  <p class="sub">
+    Depuis les 5 dernières minutes, indiquer à quelle fréquence l’enfant a montré les comportements suivants.<br>
+    0 = pas observé · 1 = observé à l’occasion · 2 = passablement souvent · 3 = très souvent · NA = ne s’applique pas
+  </p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="scorebar">
+      <div class="score" id="scoreTxt">0</div>
+      <div class="pill" id="countTxt">0 items cotés (NA ignorés)</div>
+      <div class="pill" id="interpTxt">—</div>
+    </div>
+
+    <details style="margin-top:12px">
+      <summary>Définitions (rappel)</summary>
+      <div class="small" style="margin-top:10px">
+        <p><strong>0</strong> = Ne se présente pas du tout pendant la période d’observation. Si l’action n’est pas présente parce que l’enfant n’est pas capable d’exécuter cet acte, marquer <strong>NA</strong>.</p>
+        <p><strong>1</strong> = Vu ou entendu rarement (à peine), mais présent.</p>
+        <p><strong>2</strong> = Vu ou entendu un certain nombre de fois, pas de façon continuelle.</p>
+        <p><strong>3</strong> = Vu ou entendu souvent, de façon presque continuelle. Un observateur noterait facilement l’action.</p>
+        <p><strong>NA</strong> = Non applicable. L’enfant n’est pas capable d’effectuer cette action.</p>
+      </div>
+    </details>
+
+    <div class="btns" style="margin-top:12px">
+      <button class="primary" type="button" id="btnPrint">Imprimer</button>
+      <button type="button" id="btnReset">Réinitialiser</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <table aria-label="GED-DI">
+      <thead>
+        <tr>
+          <th style="width:60%">Comportement</th>
+          <th style="width:40%">Cotations</th>
+          <th class="right" style="width:1%">Valeur</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="small" style="margin-top:10px">
+      <strong>Évaluation :</strong> Total 6–10 = douleur légère ; Total 11+ = douleur modérée ou sévère.
+    </div>
+  </section>
+
+  <div class="footer">
+    GED-DI (version web) — sans nom/date — total calculé en ignorant NA.
+  </div>
+</main>
+
+<script>
+  const items = [
+    "Gémit, se plaint, pleurniche faiblement",
+    "Pleure (modérément)",
+    "Crie / hurle fortement",
+    "Émet un son ou un mot particulier pour exprimer la douleur (ex. : crie, type de rire particulier)",
+    "Ne collabore pas, grincheux, irritable, malheureux",
+    "Interagit moins avec les autres, se retire",
+    "Recherche le confort ou la proximité physique",
+    "Est difficile à distraire, à satisfaire ou à apaiser",
+    "Fronce les sourcils",
+    "Changement dans les yeux : écarquillés, plissés. Air renfrogné",
+    "Ne rit pas, oriente ses lèvres vers le bas",
+    "Ferme ses lèvres fermement, fait la moue, lèvres frémissantes, maintenues de manière proéminente",
+    "Serre les dents, grince des dents, se mord la langue ou tire la langue",
+    "Ne bouge pas, est inactif ou silencieux",
+    "Saute partout, est agité, ne tient pas en place",
+    "Présente un faible tonus, est affalé",
+    "Présente une rigidité motrice, est raide, tendu, spastique",
+    "Montre par des gestes ou des touchers, les parties du corps douloureuses",
+    "Protège la partie du corps douloureuse ou privilégie une partie du corps non douloureuse",
+    "Tente de se soustraire au toucher d’une partie de son corps, sensible au toucher",
+    "Bouge son corps d’une manière particulière dans le but de montrer sa douleur (ex. : fléchit sa tête vers l’arrière, se recroqueville)",
+    "Frissonne",
+    "La couleur de sa peau change, devient pâle",
+    "Transpire, sue",
+    "Larmes visibles",
+    "A le souffle court, coupé",
+    "Retient sa respiration"
+  ];
+
+  const scale = [
+    {label:"0", value:0},
+    {label:"1", value:1},
+    {label:"2", value:2},
+    {label:"3", value:3},
+    {label:"NA", value:null}
+  ];
+
+  const tbody = document.getElementById("rows");
+
+  function makeRow(text, idx){
+    const tr = document.createElement("tr");
+
+    const tdItem = document.createElement("td");
+    tdItem.className = "item";
+    tdItem.textContent = text;
+
+    const tdOpts = document.createElement("td");
+    const wrap = document.createElement("div");
+    wrap.className = "opts";
+
+    const name = `geddi_${idx}`;
+
+    scale.forEach(s => {
+      const lab = document.createElement("label");
+      lab.className = "opt";
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = name;
+      input.value = (s.value === null) ? "NA" : String(s.value);
+      input.setAttribute("aria-label", `${text} : ${s.label}`);
+
+      const span = document.createElement("span");
+      span.textContent = s.label;
+
+      lab.appendChild(input);
+      lab.appendChild(span);
+      wrap.appendChild(lab);
+    });
+
+    tdOpts.appendChild(wrap);
+
+    const tdVal = document.createElement("td");
+    tdVal.className = "right small";
+    tdVal.id = `val_${idx}`;
+    tdVal.textContent = "—";
+
+    tr.appendChild(tdItem);
+    tr.appendChild(tdOpts);
+    tr.appendChild(tdVal);
+
+    return tr;
+  }
+
+  items.forEach((t,i)=> tbody.appendChild(makeRow(t,i)));
+
+  function compute(){
+    let total = 0;
+    let counted = 0;
+
+    items.forEach((_, i) => {
+      const sel = document.querySelector(`input[name="geddi_${i}"]:checked`);
+      const cell = document.getElementById(`val_${i}`);
+
+      if(!sel){
+        cell.textContent = "—";
+        return;
+      }
+
+      if(sel.value === "NA"){
+        cell.textContent = "NA";
+        return;
+      }
+
+      const v = Number(sel.value);
+      total += v;
+      counted += 1;
+      cell.textContent = String(v);
+    });
+
+    document.getElementById("scoreTxt").textContent = String(total);
+    document.getElementById("countTxt").textContent = `${counted} items cotés (NA ignorés)`;
+
+    let interp = "—";
+    if (counted === 0) interp = "Sélectionne au moins 1 item";
+    else if (total >= 11) interp = "Douleur modérée ou sévère (≥ 11)";
+    else if (total >= 6) interp = "Douleur légère (6–10)";
+    else interp = "Score < 6 (en dessous du seuil indiqué)";
+
+    document.getElementById("interpTxt").textContent = interp;
+  }
+
+  document.addEventListener("change", (e) => {
+    if(e.target && e.target.matches('input[type="radio"]')) compute();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+    items.forEach((_, i) => document.getElementById(`val_${i}`).textContent = "—");
+    compute();
+  });
+
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+  compute();
+</script>
+</body>
+</html>
